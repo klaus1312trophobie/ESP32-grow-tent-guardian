@@ -2,9 +2,14 @@
 
 From loose parts to a running monitor. Plan an evening, plus printing time if you want the cases.
 
+> [!IMPORTANT]
+> The camera board needs an external antenna outside the tent, an extension cable and a small soldering job. Without it
+> there is no reception inside the tent. See
+> [Switch the board to the external antenna](#switch-the-board-to-the-external-antenna-required).
+
 1. [Get the parts](#1-get-the-parts)
 2. [Wire the sensor board](#2-wire-the-sensor-board)
-3. [Prepare the camera hub](#3-prepare-the-camera-hub)
+3. [Prepare the camera hub and solder the antenna](#3-prepare-the-camera-hub-and-solder-the-antenna)
 4. [Create a Telegram bot (optional)](#4-create-a-telegram-bot-optional)
 5. [Configure and flash](#5-configure-and-flash)
 6. [Calibrate the soil sensor](#6-calibrate-the-soil-sensor)
@@ -88,7 +93,7 @@ start and every 30 seconds and uses them instead of the DHT22 and the analog sen
 The display is meant to be mounted upside down. If your picture is the wrong way round, search for
 `setRotation` in `src/main.cpp`.
 
-## 3. Prepare the camera hub
+## 3. Prepare the camera hub and solder the antenna
 
 ### Switch the board to the external antenna (required)
 

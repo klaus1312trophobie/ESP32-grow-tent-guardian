@@ -12,11 +12,18 @@ Everything runs on the boards themselves: no cloud account, no server, no subscr
 > **Want to build one?** The [build and setup guide](docs/BUILD_GUIDE.md) takes you from loose parts to a running
 > monitor, including wiring, soldering the camera's antenna, flashing and calibration.
 
+> [!IMPORTANT]
+> **The camera needs an external antenna.** A grow tent blocks WiFi, so with its built-in antenna the camera board has no
+> reception inside the tent. You need a 2.4 GHz antenna **and an extension cable** that brings it outside the tent, and
+> you have to **re-solder one tiny resistor** on the ESP32-CAM. See [External antenna](#external-antenna-required) and
+> the [step-by-step soldering instructions](docs/BUILD_GUIDE.md#switch-the-board-to-the-external-antenna-required).
+
 ## Contents
 
 - [Features](#features)
 - [How it works](#how-it-works)
 - [Hardware](#hardware)
+- [External antenna (required)](#external-antenna-required)
 - [Quick start](#quick-start)
 - [The dashboard](#the-dashboard)
 - [The display](#the-display)
@@ -70,7 +77,8 @@ They talk over **ESP-NOW**, a direct radio link between ESP32 chips, so the sens
 its own in normal use. The sensor board finds the right radio channel by itself and searches again if your router
 changes it.
 
-The reflective lining of a tent blocks WiFi. That is why the hub uses an **external antenna outside the tent**.
+The reflective lining of a tent blocks WiFi. That is why the hub uses an
+[external antenna outside the tent](#external-antenna-required).
 
 ## Hardware
 
@@ -79,7 +87,8 @@ The reflective lining of a tent blocks WiFi. That is why the hub uses an **exter
 | ESP32 DevKit | sensor board |
 | AI-Thinker ESP32-CAM with OV2640 and PSRAM | camera hub |
 | ESP32-CAM-MB USB board | to flash and power the camera |
-| 2.4 GHz antenna with U.FL pigtail and extension cable | **required**; one tiny resistor on the ESP32-CAM has to be moved for it, [see the guide](docs/BUILD_GUIDE.md#3-prepare-the-camera-hub) |
+| **2.4 GHz antenna with U.FL (IPEX) pigtail** | **required** for the camera hub, see [below](#external-antenna-required) |
+| **Antenna extension cable** | **required**, leads the antenna out of the tent; connectors must match (SMA or RP-SMA) |
 | DHT22 **or** Adafruit SHT45 | temperature and humidity |
 | Capacitive soil sensor (analog) **or** Adafruit STEMMA soil sensor | soil moisture |
 | 0.96" SSD1306 OLED, 128×64, I²C | display |
@@ -99,11 +108,28 @@ tested than DHT22 plus analog sensor.
 
 The full parts list, wiring tables and a diagram are in the [build guide](docs/BUILD_GUIDE.md#1-get-the-parts).
 
+## External antenna (required)
+
+The camera hub sits inside the tent, but its antenna must be **outside**. Without that, it does not reach your WiFi, and
+there is no dashboard, no picture and no Telegram message.
+
+1. **Get** a 2.4 GHz antenna with a U.FL pigtail and an extension cable, as short as your setup allows.
+2. **Re-solder the ESP32-CAM.** Plugging the antenna in is not enough: a tiny 0 Ω resistor next to the antenna socket
+   decides which antenna is used, and it is normally set to the built-in one. Move it, or bridge the pads with solder.
+3. **Connect the antenna before you power the board** and lead the cable out through a cable port of the tent.
+
+![Move the resistor from the upper to the lower pad](docs/images/antenna-jumper.svg)
+
+**➡️ [Step-by-step soldering instructions](docs/BUILD_GUIDE.md#switch-the-board-to-the-external-antenna-required)**
+
+Some ESP32-CAM boards are sold with the external antenna already selected. Then there is nothing to solder. The sensor
+board needs no change.
+
 ## Quick start
 
 For readers who know PlatformIO. Everyone else should follow the [guide](docs/BUILD_GUIDE.md).
 
-1. Wire the sensor board, switch the ESP32-CAM to its external antenna and connect the antenna.
+1. Wire the sensor board, [switch the ESP32-CAM to its external antenna](docs/BUILD_GUIDE.md#switch-the-board-to-the-external-antenna-required) and connect the antenna.
 2. Get the code and create your configuration:
 
    ```bash
