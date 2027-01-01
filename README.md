@@ -139,3 +139,7 @@ This project is made for a trusted home network:
 The dashboard, the display and the default hostname use the short name *Green Guardian*.
 
 Growing cannabis is regulated differently in every country. Follow your local law.
+
+## License
+
+[MIT](LICENSE)
