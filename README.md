@@ -1,193 +1,139 @@
-# 🌿 Green Guardian
+# 🌿 Grow Tent Guardian
 
-ESP32 grow monitor: measures soil moisture, air temperature and humidity, shows them on an
-OLED and a web dashboard, and sends alerts and reports via Telegram.
+Open-source grow tent monitor built from two ESP32 boards. It measures soil moisture, temperature
+and humidity, takes pictures of the plants, and tells you on your phone when they need water.
 
-- Web dashboard with live values, VPD, dew point, heat index, 24 h history, min/max
-- 10 s rolling averages
-- Telegram bot: dry-soil / too hot / too cold alerts, daily report, `/status`, `/watered`, `/help`
-- Automatic watering detection (sudden rise in soil moisture)
-- OLED with rotating pages (mounted upside down, `setRotation(2)`)
-- OTA updates over WiFi, settings stored in NVS (survive updates and reboots)
-- Optional tent camera (ESP32-CAM): picture in the dashboard, daily Telegram photo, SD archive – see [Tent camera](#tent-camera)
-- Android home-screen widget: [PflanzenWidget](https://github.com/klaus1312trophobie/PflanzenWidget)
+Everything runs locally on the boards: no cloud account, no server. Telegram is optional.
 
-## Parts list
+![Dashboard with sample data](docs/images/dashboard.png)
 
-| # | Part | Notes |
-|---|------|-------|
-| 1 | ESP32 DevKit (ESP-WROOM-32, CP2102 USB-serial) | any ESP32 dev board with GPIO 21/22/32/34 works |
-| 1 | DHT22 (AM2302) temperature & humidity sensor | module with 3 pins has the pull-up built in; bare 4-pin sensor needs a 10 kΩ pull-up between VCC and DATA |
-| 1 | Capacitive soil moisture sensor v1.0 | analog output; the *capacitive* type, not the corroding resistive one |
-| 1 | 0.96" OLED display, SSD1306, 128×64, I²C | address `0x3C` |
-| – | Jumper wires / breadboard (or solder + perfboard) | |
-| 1 | Micro-USB cable + 5 V USB power supply | |
+**New here? Start with the [build and setup guide](docs/BUILD_GUIDE.md).**
 
-## Wiring
+## Features
 
-| Part | Pin | ESP32 |
-|------|-----|-------|
-| DHT22 | VCC (+) | 3V3 |
-| DHT22 | DATA (OUT) | **GPIO 32** |
-| DHT22 | GND (−) | GND |
-| Soil sensor | VCC | 3V3 |
-| Soil sensor | AOUT | **GPIO 34** (ADC1, input only) |
-| Soil sensor | GND | GND |
-| OLED SSD1306 | VCC | 3V3 |
-| OLED SSD1306 | SDA | **GPIO 21** |
-| OLED SSD1306 | SCL | **GPIO 22** |
-| OLED SSD1306 | GND | GND |
+**Monitoring**
+- Soil moisture, air temperature, humidity, VPD (leaf), dew point and heat index
+- Web dashboard with live gauges, 1 h trends, 24 / 48 h chart, min/max values and an event log
+- OLED display on the sensor board with animated pages and mini graphs
+- Automatic watering detection and a "last watered" timer
 
-All parts run at 3.3 V, so no level shifting is needed. Soil sensor on 3.3 V keeps its
-output within the ESP32 ADC range.
+**Camera**
+- Full-resolution stills (1600×1200) in the dashboard, on demand or every 10 minutes while it is open
+- Daily photo via Telegram; photos sent to Telegram are also stored on an SD card
 
-### Schematic
+**Alerts (Telegram bot)**
+- "Water me", too hot and too cold alerts, plus a daily report
+- Commands for status, photo, event log and logging a watering
+
+**Reliability**
+- The sensor reaches the hub by ESP-NOW, so it needs no WiFi connection of its own in normal use
+- Updates over WiFi with automatic rollback if the new firmware does not work
+- History, settings and events survive restarts; watchdogs recover from hangs
+- Telegram messages that could not be sent during an outage are delivered later
+
+**Extras**
+- [Android home-screen widget](android-widget/) in two designs
+- 3D-printable cases for the [camera](cam/case/), the [SHT45 climate sensor](sht45_case/) and the
+  [STEMMA soil sensor](soil_case/)
+
+![OLED pages](docs/images/oled.png)
+
+## How it works
 
 ```mermaid
 flowchart LR
-    subgraph ESP32["ESP32 DevKit"]
-        V33["3V3"]
-        GND["GND"]
-        G32["GPIO 32"]
-        G34["GPIO 34 (ADC1)"]
-        G21["GPIO 21 (SDA)"]
-        G22["GPIO 22 (SCL)"]
-    end
-
-    subgraph DHT["DHT22"]
-        D_VCC["VCC"]
-        D_DATA["DATA"]
-        D_GND["GND"]
-    end
-
-    subgraph SOIL["Capacitive soil sensor v1.0"]
-        S_VCC["VCC"]
-        S_AOUT["AOUT"]
-        S_GND["GND"]
-    end
-
-    subgraph OLED["OLED SSD1306 0.96 in (I2C 0x3C)"]
-        O_VCC["VCC"]
-        O_SDA["SDA"]
-        O_SCL["SCL"]
-        O_GND["GND"]
-    end
-
-    V33 --- D_VCC
-    V33 --- S_VCC
-    V33 --- O_VCC
-    GND --- D_GND
-    GND --- S_GND
-    GND --- O_GND
-    G32 --- D_DATA
-    G34 --- S_AOUT
-    G21 --- O_SDA
-    G22 --- O_SCL
+    S["Sensor ESP32<br/>climate + soil sensor, OLED"] -- "ESP-NOW, every 2 s" --> C["Camera hub (ESP32-CAM)<br/>dashboard, history, alerts, SD card"]
+    C -- "time, commands" --> S
+    C -- "WiFi" --> B["Browser"]
+    C -- "WiFi" --> A["Android widget"]
+    C -- "internet, optional" --> T["Telegram"]
 ```
 
-Same thing as plain text:
+The **camera hub** (`cam/`) is the only board that is permanently in your WiFi. The **sensor board**
+(`src/`) measures, drives the OLED and sends its readings to the hub. You need both boards.
 
-```
-                    ┌─────────────────────┐
-   DHT22            │                     │            OLED SSD1306
-  ┌───────┐         │       ESP32         │         ┌────────────────┐
-  │ VCC   ├─────────┤ 3V3                 │         │                │
-  │ DATA  ├─────────┤ GPIO 32             │         │                │
-  │ GND   ├─────────┤ GND                 │         │                │
-  └───────┘         │                     │         │ VCC ───── 3V3  │
-                    │            GPIO 21  ├─────────┤ SDA            │
-   Soil sensor      │            GPIO 22  ├─────────┤ SCL            │
-  ┌───────┐         │                     │         │ GND ───── GND  │
-  │ VCC   ├─────────┤ 3V3                 │         └────────────────┘
-  │ AOUT  ├─────────┤ GPIO 34 (ADC1)      │
-  │ GND   ├─────────┤ GND                 │
-  └───────┘         └──────────┬──────────┘
-                               │ USB 5 V
-```
+## Hardware
 
-## Setup
+- ESP32 DevKit (sensor board)
+- AI-Thinker ESP32-CAM with OV2640 and PSRAM (camera hub)
+- DHT22 **or** Adafruit SHT45 for temperature and humidity
+- Capacitive soil moisture sensor (analog) **or** Adafruit STEMMA soil sensor
+- 0.96" SSD1306 OLED, 128×64, I²C
 
-1. Install [PlatformIO](https://platformio.org/).
-2. Copy the config template and fill in your values (WiFi, Telegram token + chat ID, OTA password):
-   ```
-   cp include/config.example.h include/config.h
-   ```
-   `include/config.h` is git-ignored because it contains secrets.
-3. First flash over USB:
-   ```
-   pio run -e esp32dev_usb -t upload
-   ```
-4. After that, update over WiFi (OTA):
-   ```
-   pio run -t upload
-   ```
-   OTA uses a fixed host port (8266) so the firewall can allow it, e.g.
-   `sudo ufw allow from 192.168.1.0/24 to any port 8266 proto tcp`.
-5. Open `http://greenguardian.local` (or the IP shown on the OLED).
+The I²C sensors are detected automatically. Details, wiring and the full parts list are in the
+[build guide](docs/BUILD_GUIDE.md).
 
-Calibration (dry / wet values), alert threshold and report hour are set in the dashboard
-and stored in flash; they are kept across OTA updates.
+## Quick start
 
-## API
+With [PlatformIO](https://platformio.org/) installed and the parts wired up:
 
-`GET /data` returns JSON, e.g.:
-
-```json
-{"moisture":87,"temp":25.7,"humidity":61.3,"vpd":0.91,"vpdStage":"vegetative sweet spot",
- "minmax":{"tempMin":24.3,"tempMax":25.8,"humMin":53.6,"humMax":61.3,"soilMin":86,"soilMax":100},
- "threshold":40,"lastWatered":1791899397,"rssi":-84}
+```bash
+cp include/config.example.h include/config.h   # then fill in WiFi, OTA password, Telegram
+pio run -e esp32dev_usb -t upload              # sensor board, via USB
+cd cam && pio run -e esp32cam_usb -t upload    # camera hub, via USB
 ```
 
-The keys `moisture`, `temp` and `humidity` are used by the Android widget and must stay stable.
-`GET /history` returns the 24 h history.
+Open `http://greenguardian.local` and calibrate the soil sensor.
 
 ## Telegram commands
 
 | Command | Action |
 |---------|--------|
 | `/status` | current values, min/max, last watering |
-| `/watered` | log a watering manually |
-| `/photo` | picture from the tent camera (if installed) |
+| `/watered` | log a watering |
+| `/photo` | take a picture and send it |
+| `/log` | last events (restarts, outages) |
 | `/help` | command list and dashboard link |
 
-## Tent camera
+The bot only obeys the chat ID set in `config.h`.
 
-Optional second board: an AI-Thinker ESP32-CAM (OV2640) running the firmware in `cam/`.
-It reads WiFi, Telegram and OTA settings from the same `include/config.h`.
+## HTTP API
 
-- Full-resolution still (1600×1200) on demand – no video stream, so the sensor stays cool
-- Daily photo to the Telegram chat at 13:00 (`CAM_PHOTO_HOUR`); every photo sent to
-  Telegram is also stored on the SD card in `/tent/` (a card that cannot be read is formatted)
-- Dashboard card with the current picture (refreshed every 10 min, `CAM_SNAPSHOT_MAX_AGE_S`),
-  "New picture", "Send to Telegram" and a link to the SD card photos
-- `/photo` in Telegram: the sensor ESP32 receives the command and asks the camera for a picture
-- Flash LED (GPIO 4) and status LED stay off
+Served by the hub at `http://greenguardian.local`:
 
-How the two boards work together: the camera broadcasts a small UDP heartbeat every 20 s
-(port 4210). The sensor ESP32 learns the camera's IP from it and publishes it in `/data`
-(`cam` object); the browser then loads the picture directly from the camera. Only the
-sensor ESP32 polls Telegram – the camera just sends – so the two never steal each other's
-bot updates.
+| Request | Result |
+|---------|--------|
+| `GET /data` | current values and system state as JSON |
+| `GET /history?hours=N` | history, one point every 5 min, up to 48 h (default 24): `[[time, soil, temp, humidity], …]` |
+| `GET /events` | event log |
+| `GET /snapshot.jpg` | last picture, retaken if older than 10 min (`?fresh=1` = always take a new one) |
+| `GET /status` | camera, SD card and Telegram status |
+| `GET /cam` | picture tuning page |
+| `GET /sd` | photos on the SD card |
+| `POST /api/calibrate?type=wet` or `type=dry` | current soil reading = 100 % or 0 % |
+| `POST /api/settings?threshold=40&reportHour=9` | water alert threshold (%), report hour (-1 = off) |
+| `POST /api/watered` | log a watering (`?at=<unix time>` for an earlier one) |
+| `POST /api/reset-minmax` | reset min/max |
+| `POST /api/telegram-test`, `/api/telegram-photo` | send a test message or a photo |
+| `POST /api/sensor-ota?min=10` | sensor joins the WiFi for an update |
+| `POST /api/sensor-restart` | restart the sensor board |
 
-Flash (ESP32-CAM on the ESP32-CAM-MB USB board):
+`moisture`, `temp` and `humidity` in `/data` are `null` while there is no valid reading. The Android
+widget relies on the names in `/data`, so keep them stable.
 
-```
-cd cam
-pio run -e esp32cam_usb -t upload     # first time, via USB
-pio run -e esp32cam -t upload         # later, via WiFi (OTA)
-```
+## Security
 
-Camera endpoints (`http://greenguardian-cam.local`):
+This project is made for a trusted home network:
 
-| Path | Action |
-|------|--------|
-| `/` | picture + buttons |
-| `/snapshot.jpg` | last picture, re-taken if older than 10 min (`?fresh=1` = take a new one now) |
-| `/status` | JSON status (sensor, SD card, last Telegram result, reset reason) |
-| `/api/tune` | picture tuning without re-flashing: `?sharpness=4&gainceiling=0&ae_level=0&aec2=1&saturation=0&contrast=0&brightness=0&quality=4`, `?reset=1` = sensor defaults; also on the camera's own page |
-| `/sd` | photos stored on the SD card |
-| `POST /api/telegram-photo` | take a picture, store it on the SD card and send it to Telegram |
+- **Do not expose the hub to the internet** (no port forwarding). The dashboard, pictures and API have
+  no login, so anyone who can reach the hub can use them, including `/coredump`, which returns a
+  memory dump that may contain your passwords. Use a VPN for access from outside.
+- Dashboard traffic (HTTP) and the ESP-NOW link are not encrypted.
+- The Telegram connection is encrypted, but the server certificate is not verified.
+- Your passwords and the bot token belong in `include/config.h`, which git ignores. Never commit it,
+  and do not share compiled firmware files: they contain the same values.
 
-Orientation: set `CAM_VFLIP` / `CAM_HMIRROR` in `config.h` if the picture is upside down or mirrored.
+## Project layout
 
-Printable case (PETG) and 19 mm tent-pole clip: see `cam/case/`.
+| Path | Content |
+|------|---------|
+| `src/` | firmware of the sensor board |
+| `cam/` | firmware of the camera hub, `cam/case/` = its case |
+| `include/` | shared code, dashboard page, `config.example.h` |
+| `android-widget/` | Android home-screen widget |
+| `sht45_case/`, `soil_case/` | printable sensor cases |
+| `docs/` | build and setup guide |
+
+The dashboard, the display and the default hostname use the short name *Green Guardian*.
+
+Growing cannabis is regulated differently in every country. Follow your local law.

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Green Guardian</string>
+    <string name="refresh">↻ Aktualisieren</string>
+    <string name="soil_moisture">💧 Bodenfeuchte</string>
+    <string name="air">💨 LUFT</string>
+    <string name="err_timeout">Timeout</string>
+    <string name="err_unreachable">ESP nicht erreichbar</string>
+    <string name="err_network">Netzwerk</string>
+    <string name="err_data">Datenfehler</string>
+    <string name="soil_no_data">💧 Kein Messwert</string>
+    <string name="soil_dry">🥵 Durstig – gießen!</string>
+    <string name="soil_soon">⏳ Bald gießen</string>
+    <string name="soil_ok">😎 Gut versorgt</string>
+    <string name="ago_never">noch nie</string>
+    <string name="ago_now">gerade eben</string>
+    <string name="ago_min">vor %1$d min</string>
+    <string name="ago_hours">vor %1$d h</string>
+    <string name="ago_days">vor %1$d d %2$d h</string>
+</resources>

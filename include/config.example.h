@@ -1,24 +1,25 @@
 #pragma once
 // ======================= Green Guardian – configuration =======================
+// Copy this file to config.h and fill in your values. config.h is git-ignored: it holds
+// your passwords, never commit it. Both boards are built with the same file.
 
-// --- WiFi ---
+// --- WiFi (2.4 GHz) ---
 #define WIFI_SSID          "YOUR_WIFI_SSID"
 #define WIFI_PASSWORD      "YOUR_WIFI_PASSWORD"
 #define HOSTNAME           "greenguardian"      // -> http://greenguardian.local
-#define AP_SSID            "GreenGuardian-Setup" // fallback access point if WiFi fails
-#define AP_PASSWORD        "CHOOSE_YOUR_OWN"
-#define OTA_PASSWORD       "CHOOSE_YOUR_OWN"
+#define OTA_PASSWORD       "CHOOSE_YOUR_OWN"    // protects updates over WiFi
 
 // --- Telegram ---
-// Token from @BotFather. Chat ID: send /start to your bot, it replies with your ID.
+// Token from @BotFather. Chat ID: start with "0", send /start to your bot and it replies with
+// your ID (see docs/BUILD_GUIDE.md). Leave both empty to run without Telegram.
 #define TELEGRAM_BOT_TOKEN ""
 #define TELEGRAM_CHAT_ID   ""
 
-// --- Time (Germany incl. daylight saving) ---
+// --- Time zone as a POSIX TZ string (here: Central Europe incl. daylight saving) ---
 #define TZ_INFO            "CET-1CEST,M3.5.0,M10.5.0/3"
 #define NTP_SERVER         "pool.ntp.org"
 
-// --- Pins ---
+// --- Pins of the sensor ESP32 ---
 #define PIN_DHT            32
 #define PIN_SOIL           34   // ADC1, input-only – perfect for analog
 #define I2C_SDA            21
@@ -36,12 +37,11 @@
 #define TEMP_LOW_ALERT     15.0f
 #define LEAF_TEMP_OFFSET   2.0f      // leaf is ~2 °C cooler than air (for VPD)
 
-// --- Tent camera (optional second board: ESP32-CAM, firmware in cam/) ---
-// Uses the WiFi, Telegram and OTA settings above. Defaults are in cam_link.h;
-// uncomment a line to change it (then re-flash both boards).
+// --- Camera hub (ESP32-CAM, firmware in cam/) ---
+// Defaults are in cam_link.h; uncomment a line to change it, then re-flash the camera.
 //#define CAM_PHOTO_HOUR         13    // daily Telegram photo, -1 = off
 //#define CAM_SNAPSHOT_MAX_AGE_S 600   // dashboard picture refresh interval in seconds
-//#define CAM_JPEG_QUALITY       8     // 0-63, lower = better quality
+//#define CAM_JPEG_QUALITY       5     // 0-63, lower = better quality
 //#define CAM_VFLIP              1     // picture upside down
 //#define CAM_HMIRROR            1     // picture mirrored
 //#define CAM_TELEGRAM_AS_FILE   1     // send as file: Telegram keeps the original JPEG

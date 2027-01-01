@@ -1,41 +1,60 @@
-# Gehäuse für den Adafruit STEMMA Soil Sensor (#4026)
+# Case for the Adafruit STEMMA soil sensor (#4026)
 
-Umschließt nur den Elektronikkopf, die Sonde geht durch einen Schlitz in die Erde. PETG, zwei Teile, Schnappverschluss ohne Schrauben und Kleber.
+Encloses only the electronics at the top; the probe passes through a slot into the soil. PETG, two parts,
+snap closure without screws or glue.
 
-| Datei | Inhalt |
-|---|---|
-| `soil_case_plate.stl` | alle Teile inkl. Stopfen auf einer Platte, druckfertig ausgerichtet |
-| `soil_case_base.stl` / `soil_case_cover.stl` | Einzelteile |
-| `soil_case_plugs.stl` | 4 Stopfen für Füllloch + Entlüftung (2 nötig, 2 Ersatz) |
-| `build_soil_case.py` | Modell (Python + manifold3d), erzeugt die STLs neu |
+![Preview](preview.png)
 
-Außenmaß 47,8 × 20,6 × 13 mm (mit Rasthaken 23,7 mm breit).
+| File | Content |
+|------|---------|
+| `soil_case_plate.stl` | all parts including plugs on one plate, ready to print |
+| `soil_case_base.stl` / `soil_case_cover.stl` | single parts |
+| `soil_case_plugs.stl` | 4 plugs for fill port and vent (2 needed, 2 spare) |
+| `build_soil_case.py` | model (Python + manifold3d), regenerates the STLs |
 
-## Maße (aus der Adafruit-EAGLE-Datei)
-Quelle: github.com/adafruit/Adafruit-STEMMA-Soil-Sensor-PCB, `Adafruit STEMMA Soil Sensor.brd`
-- Platine 76,2 × 13,97 mm, 1,6 mm dick; Gesamthöhe laut Adafruit 7,0 mm
-- 2 Löcher Ø 2,54 mm bei x = 22,86, y = 2,54 / 11,176 (gemessen vom Steckerende)
-- Sensorkupfer beginnt bei x = 25,4; das Gehäuse deckt davon 6,4 mm ab (konstanter kleiner Offset, wird beim Kalibrieren mit erfasst)
-- JST-PH-4 seitlich, Öffnung zur Platinenkante
+Outer size 47.8 × 20.6 × 13 mm (23.7 mm wide including the snap hooks).
 
-## Abdichtung
-Gewählt: **zwei kleine Vergusskammern an den Durchführungen**, die Elektronik selbst bleibt frei.
-- **Sondenende:** Die Platine läuft durch eine Doppelwand. Die Kammer dazwischen reicht unter und über die Platine und wird mit Silikon gefüllt, das die Platine rundum umschließt.
-- **Kabelende:** Die Litzen laufen durch eine Kerbe in einer Doppelwand, die Kammer dazwischen wird ebenso gefüllt.
-- **Fuge:** Der Deckel greift mit einer Lippe in das Unterteil (Labyrinth) an den drei Seiten, die vierte Seite ist die Vergusskammer.
+**Status:** not printed and tested yet.
 
-Warum so: Eine gedruckte Kabelverschraubung dichtet bei vier dünnen Einzellitzen nicht zuverlässig, und eine Dichtlippe am Platinenrand dichtet nicht gegen die raue Platinenkante. Komplett vergießen würde den Stecker festsetzen und Wärme vom Temperatursensor fernhalten. Die beiden Kammern dichten genau die zwei Stellen, an denen Wasser reinkommt.
+## Dimensions
 
-**Material:** neutralvernetzendes Silikon (Aufschrift „neutral“, z. B. Aquarium- oder Fenstersilikon). Kein essigsaures Sanitärsilikon (riecht nach Essig), das korrodiert Kupfer.
+Source: [Adafruit-STEMMA-Soil-Sensor-PCB](https://github.com/adafruit/Adafruit-STEMMA-Soil-Sensor-PCB),
+`Adafruit STEMMA Soil Sensor.brd`
 
-## Zusammenbau
-1. JST-Kabel einstecken, Platine aufs Unterteil legen (Stifte durch die Löcher).
-2. Etwas Silikon in beide Kammern im Unterteil, rund um Platine und Litzen.
-3. Deckel aufdrücken, die vier Haken rasten hörbar ein.
-4. Über die Füllöffnung im Deckel (große Bohrung) nachspritzen, bis an der kleinen Entlüftung Silikon kommt. Dann pro Kammer einen Stopfen eindrücken (großer Zapfen ins Füllloch, kleiner in die Entlüftung), überquellendes Silikon abwischen. 24 h aushärten lassen.
+- Board 76.2 × 13.97 mm, 1.6 mm thick; total height 7.0 mm according to Adafruit
+- 2 holes Ø 2.54 mm at x = 22.86, y = 2.54 / 11.176 (measured from the connector end)
+- The sensing copper starts at x = 25.4. The case covers 6.4 mm of it, a small constant offset that
+  calibration takes care of.
+- JST-PH-4 on the side, opening towards the board edge
 
-Öffnen: Haken mit dem Fingernagel nach außen ziehen, Silikon mit Cutter an der Fuge trennen.
+## Sealing
 
-## Druck
-Unterteil Boden unten, Deckel Dach unten, beide ohne Stützen. Das Skript meldet 0 schwebende Bereiche. 0,2 mm Schicht, 3 Wände reichen.
-Noch nicht gedruckt und getestet.
+Two small potting chambers seal the places where board and cable leave the case. The electronics stay free.
+
+- **Probe end:** the board passes through a double wall. The chamber in between is filled with silicone,
+  which surrounds the board on all sides.
+- **Cable end:** the wires pass through a notch in a double wall, sealed the same way.
+- **Joint:** a lip on the cover reaches into the base on three sides (labyrinth); the fourth side is the
+  potting chamber.
+
+Why: a printed cable gland does not seal reliably around four thin wires, and a sealing lip does not seal
+against the rough board edge. Potting everything would lock the connector in place and keep
+heat away from the temperature sensor.
+
+**Material:** neutral-cure silicone (labelled "neutral"). Do not use acetic-cure silicone, which smells of
+vinegar: it corrodes copper.
+
+## Assembly
+
+1. Plug in the JST cable and place the board on the base, pins through the holes.
+2. Put some silicone into both chambers of the base, around the board and the wires.
+3. Press the cover on until the four hooks click.
+4. Inject more silicone through the fill port in the cover (large hole) until it comes out of the small
+   vent. Then press one plug into each chamber (large peg into the fill port, small one into the vent) and
+   wipe off the excess. Let it cure for 24 h.
+
+To open: pull the hooks outwards with a fingernail and cut the silicone along the joint.
+
+## Printing
+
+Base with its floor down, cover with its roof down, both without supports. 0.2 mm layers and 3 walls are enough.

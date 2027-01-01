@@ -1,4 +1,12 @@
 .pio/
 .vscode/
+__pycache__/
+
 # contains WiFi password and Telegram token – copy config.example.h instead
 include/config.h
+
+# local working files, not part of the project
+graphify-out/
+reports/
+research_notes/
+timelapse/

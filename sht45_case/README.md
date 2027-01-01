@@ -1,23 +1,36 @@
-# SHT45-Gehäuse (Lamellen-Wetterhütte mit Klappdeckel)
+# SHT45 case (louvered radiation shield with hinged lid)
 
-Für das Adafruit SHT45-Breakout (#5665), Anschluss per Dupont an der Stiftleiste. Keine Schrauben, kein Kleber.
+For the Adafruit SHT45 breakout (#5665), connected with jumper wires on the pin header. No screws, no glue.
 
-- `sht45_case_body.stl` – Gehäuse mit Dach und Lamellen. Druck: Dach auf dem Bett, ohne Stützen.
-- `sht45_case_lid.stl` – Bodendeckel mit Luftschlitzen, zwei offenen Scharnieraugen und Schnappverschluss. Druck: so wie er liegt, ohne Stützen.
-- `sht45_case_plate.stl` – beide Teile nebeneinander in einer Datei, für einen einzigen Druckauftrag.
-- Halterung: `../cam/case/pole_clip_19mm.stl` (derselbe Clip wie bei der Kamera) + M3×16 + M3-Mutter, für eine senkrechte Stange.
+![Preview](preview.png)
 
-Maße der Platine aus der offiziellen Adafruit-EAGLE-Datei: 25,4 × 17,78 × 1,6 mm, Löcher 2,5 mm im Abstand 20,32 × 12,7 mm.
+| File | Part | Print |
+|------|------|-------|
+| `sht45_case_body.stl` | body with roof and louvers | roof on the bed, no supports |
+| `sht45_case_lid.stl` | bottom lid with air slots, two open hinge knuckles and a snap latch | as oriented, no supports |
+| `sht45_case_plate.stl` | both parts side by side for a single print job | as oriented, no supports |
 
-## Zusammenbau
-1. Dupont-Kabel auf die Stiftleiste stecken.
-2. Platine mit dem Sensor nach oben von unten unters Dach drücken, bis die zwei Haken an den Längsseiten einrasten.
-   Zwei Stifte greifen dabei in zwei diagonale Löcher. Zum Lösen die Haken mit dem Fingernagel nach außen drücken.
-3. Kabel durch die Kerbe unten in der Wand unter der Stiftleiste legen.
-4. Deckel einhängen: Deckel von unten ansetzen und auf der Scharnierseite nach oben drücken, bis die zwei offenen Augen am Deckel auf dem Stift am Gehäuse einrasten.
-5. Deckel hochklappen, die Lasche rastet über der Nase ein. Öffnen: Lasche oben nach außen ziehen.
+Mount: `../cam/case/pole_clip_19mm.stl` (the same clip as the camera) + M3×16 screw + M3 nut, for a
+vertical pole.
 
-Luft kommt durch den Deckel rein und geht durch die 45°-Lamellen raus. Dach und Lamellen halten das Lampenlicht vom Sensor ab.
-Nicht direkt unter Lampe, Treiber oder Lüftermotor hängen.
+Board dimensions come from Adafruit's official EAGLE file: 25.4 × 17.78 × 1.6 mm, 2.5 mm holes spaced
+20.32 × 12.7 mm.
 
-Neu bauen: `python3 build_sht45_case.py` (braucht `manifold3d`, `numpy`). Das Skript prüft auch, dass Deckel und Gehäuse beim Aufklappen (0–120°) nicht kollidieren, und dass keine Teile frei in der Luft beginnen (schwebende Bereiche).
+## Assembly
+
+1. Plug the jumper wires onto the pin header.
+2. With the sensor facing up, push the board from below up under the roof until the two hooks on the long
+   sides snap in. Two pins locate it in two diagonal holes. To release it, push the hooks outwards
+   with a fingernail.
+3. Route the cable through the notch at the bottom of the wall below the pin header.
+4. Attach the lid: hold it from below and push it up on the hinge side until the two open knuckles
+   snap onto the pin of the body.
+5. Swing the lid shut; the latch snaps over the ridge. To open it, pull the top of the latch outwards.
+
+Air enters through the lid and leaves through the 45° louvers. Roof and louvers keep the lamp's light off the
+sensor. Do not hang it directly below a lamp, driver or fan motor.
+
+## Rebuild
+
+`python3 build_sht45_case.py` (needs `manifold3d` and `numpy`). The script also checks that lid and body do
+not collide while opening (0–120°) and that no region starts in mid-air.
