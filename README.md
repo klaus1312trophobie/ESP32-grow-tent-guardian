@@ -56,6 +56,8 @@ The **camera hub** (`cam/`) is the only board that is permanently in your WiFi. 
 
 - ESP32 DevKit (sensor board)
 - AI-Thinker ESP32-CAM with OV2640 and PSRAM (camera hub)
+- External 2.4 GHz antenna with extension cable. It is **required**: the tent blocks WiFi, so the antenna has to sit
+  outside. One tiny resistor on the ESP32-CAM has to be moved for it, [explained in the guide](docs/BUILD_GUIDE.md#3-prepare-the-camera-hub).
 - DHT22 **or** Adafruit SHT45 for temperature and humidity
 - Capacitive soil moisture sensor (analog) **or** Adafruit STEMMA soil sensor
 - 0.96" SSD1306 OLED, 128×64, I²C
@@ -65,7 +67,7 @@ The I²C sensors are detected automatically. Details, wiring and the full parts 
 
 ## Quick start
 
-With [PlatformIO](https://platformio.org/) installed and the parts wired up:
+With [PlatformIO](https://platformio.org/) installed, the parts wired up and the antenna connected:
 
 ```bash
 cp include/config.example.h include/config.h   # then fill in WiFi, OTA password, Telegram

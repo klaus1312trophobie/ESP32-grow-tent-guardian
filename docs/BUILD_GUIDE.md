@@ -25,8 +25,10 @@ From loose parts to a running monitor. Plan an evening, plus printing time if yo
 | 1 | 0.96" OLED, SSD1306, 128×64, I²C | address `0x3C` |
 | 2 | 5 V USB supply and cable | a good one for the camera, 1 A or more |
 | 1 | microSD card (optional) | photo archive |
-| 1 | 2.4 GHz antenna (optional) | for weak WiFi, see step 3 |
+| 1 | 2.4 GHz WiFi antenna with an IPEX / U.FL pigtail | **required**, see step 3; U.FL (IPEX MHF1) is the small push-on plug for the camera board |
+| 1 | Antenna extension cable, as short as your setup allows | **required**, brings the antenna out of the tent; its connectors must match antenna and pigtail (SMA and RP-SMA do not fit together) |
 | – | jumper wires | |
+| – | soldering iron with a fine tip, flux, tweezers, solder wick, magnifier | for the antenna change in step 3 |
 
 For the printed cases: PETG, and one M3×16 screw with nut per pole clip.
 
@@ -88,16 +90,67 @@ The display is meant to be mounted upside down. If your picture is the wrong way
 
 ## 3. Prepare the camera hub
 
+### Switch the board to the external antenna (required)
+
+The reflective lining of a grow tent blocks WiFi, so a camera board inside the tent has no reception with its
+onboard antenna. The antenna has to sit **outside the tent**, connected by an extension cable.
+
+Plugging an antenna into the socket is not enough. A tiny 0 Ω resistor on the ESP32-CAM selects which antenna is
+used, and boards normally come set to the onboard one. You have to move it.
+
+![Position of the antenna resistor](images/antenna-jumper.svg)
+
+Hold the board with the component side (metal shield) facing you and the gold antenna track at the top. Just left of
+the round antenna socket are three small pads in the shape of a `<`:
+
+- **left tip:** common pad, always used
+- **upper pad:** leads to the onboard antenna
+- **lower pad:** leads to the antenna socket
+
+The resistor must connect the **common pad and the lower pad**. First check where yours is: some boards are sold
+with the external antenna already selected, and then there is nothing to solder. Clone boards can look different, so
+compare yours with the photos in this
+[Random Nerd Tutorials article](https://randomnerdtutorials.com/esp32-cam-connect-external-antenna/).
+
+1. Unplug everything from the board, including USB and the camera's ribbon cable. Fix the board so it cannot move.
+2. Put flux on the three pads.
+3. Remove the resistor: add a little fresh solder so that both of its ends melt together, then push it aside with the
+   tip or lift it with tweezers. Do not pull while the solder is solid, that tears off the pads.
+4. Clean the upper pad with solder wick. It must no longer be connected to the common pad.
+5. Connect the common pad and the lower pad: solder the resistor there, or simply bridge the two pads with solder or
+   a short piece of thin wire. The resistor has 0 Ω, so a bridge does the same job.
+6. Check with a magnifier: common and lower pad connected, upper pad free, no solder on the metal shield or the
+   socket's housing. **Never connect all three pads.**
+7. If you have a multimeter, measure with the power off: there must be continuity between the common pad and the small
+   pin in the middle of the socket.
+
+Keep each contact with the iron short; the pads are small and come off when overheated. If you do not want to
+solder this, look for an ESP32-CAM sold with the external antenna already selected.
+
+### Connect antenna and cable
+
+1. Push the pigtail's U.FL plug straight down onto the socket until it clicks. It is made for only a few dozen
+   plug cycles, so leave it in place.
+2. Connect pigtail, extension cable and antenna, and lead the cable out through a cable port of the tent.
+   The pigtail fits through the opening in the short wall of the printed case.
+3. Secure the cable to a pole so that nothing pulls on the tiny plug.
+4. Place the antenna upright outside the tent, not against metal. Keep the cable short: thin antenna
+   cable loses roughly 2 to 3 dB per metre at 2.4 GHz.
+
+> Always connect the antenna before you power the board. Transmitting without one can damage the radio.
+
+The sensor board stays as it is. It only has to reach the hub's antenna, so place that antenna close to the tent. Once
+everything runs, the System card of the dashboard shows the result: better than about -70 dBm WiFi signal is good
+(-50 is stronger than -70), and the sensor should be *online* with few lost packets.
+
+### Assemble the camera
+
 1. Push the camera's ribbon cable fully into its socket and close the latch.
-2. Plug the ESP32-CAM onto the ESP32-CAM-MB board. Check the orientation: the USB socket and the
-   camera's pin labels must line up as in the board's documentation.
+2. Plug the ESP32-CAM onto the ESP32-CAM-MB board so that the pin labels of both boards match.
 3. Optional: insert a microSD card.
 
 > ⚠️ **Use an empty SD card.** If the card cannot be read, the firmware formats it and erases
 > everything on it. It stops doing so once a card has worked.
-
-**External antenna:** many ESP32-CAM boards have an antenna socket, but it only works after moving a tiny
-0 Ω resistor next to it. That takes fine soldering. Try the built-in antenna first.
 
 ## 4. Create a Telegram bot (optional)
 
@@ -188,6 +241,7 @@ Placement:
 
 - **Climate sensor** at canopy height, in moving air, out of direct light and away from heat sources
 - **Camera** high on a pole, looking down at the plants
+- **Antenna** outside the tent, as close to it as practical (see step 3)
 - **Both boards and power supplies** where no water can drip or splash on them. Keep mains plugs off
   the floor and add a drip loop to the cables.
 
@@ -235,8 +289,8 @@ sudo ufw allow from 192.168.1.0/24 to any port 8266 proto tcp
 | Problem | What to check |
 |---------|---------------|
 | `greenguardian.local` does not open | Use the IP address. Some networks and older Android versions do not support `.local` names. |
-| Hub does not join the WiFi | 2.4 GHz enabled? SSID and password correct? Watch the log: `cd cam && pio device monitor` |
-| Sensor stays offline | Both boards flashed with the same version and the same `WIFI_SSID`? The sensor finds the radio channel by looking for that network, so it should be in range. |
+| Hub does not join the WiFi, or the signal is very weak | Antenna resistor moved, plug seated and antenna outside the tent (step 3)? 2.4 GHz enabled? SSID and password correct? Watch the log: `cd cam && pio device monitor` |
+| Sensor stays offline | Both boards flashed with the same version and the same `WIFI_SSID`? The sensor finds the radio channel by looking for that network, so it should be in range. Move the hub's antenna closer to the tent. |
 | Climate sensor not responding | Check VCC, DATA and GND; a bare DHT22 needs the 10 kΩ resistor. |
 | Display stays dark | Check SDA and SCL. Some displays use address `0x3D`: change `OLED_ADDR`. |
 | Soil value is stuck or jumps | Usually poor contact with the soil. Push the sensor in again and water around it. |

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="Helvetica,Arial,sans-serif" role="img" aria-label="ESP32-CAM antenna selection: resistor between the common pad and the upper pad selects the onboard antenna, between the common pad and the lower pad selects the antenna socket">
+  <rect width="760" height="420" fill="#ffffff"/>
+  <rect x="25" y="20" width="330" height="300" rx="8" fill="#14181c"/>
+  <path d="M45 105 V40 H83 V85 H121 V40 H159 V85 H197 V40 H293 V105 M251 40 V105" fill="none" stroke="#c9a54a" stroke-width="10"/>
+  <path d="M25 215 H185 V262 H355 V312 a8 8 0 0 1 -8 8 H33 a8 8 0 0 1 -8 -8 Z" fill="#9aa0a6"/>
+  <text x="105" y="275" text-anchor="middle" font-size="17" fill="#14181c">metal shield</text>
+  <path d="M251 105 V127 M251 205 H275" stroke="#c9a54a" stroke-width="5" fill="none"/>
+  <rect x="200" y="156" width="20" height="20" fill="#d9d9d9" transform="rotate(45 210 166)"/><rect x="241" y="116" width="20" height="20" fill="#d9d9d9" transform="rotate(45 251 126)"/><rect x="241" y="195" width="20" height="20" fill="#d9d9d9" transform="rotate(45 251 205)"/>
+  <rect x="273" y="160" width="66" height="66" rx="5" fill="#f2f2f2"/><circle cx="306" cy="193" r="23" fill="none" stroke="#c9a54a" stroke-width="6"/><circle cx="306" cy="193" r="5" fill="#c9a54a"/>
+  <g transform="rotate(-45 230 148)"><rect x="201" y="136" width="58" height="24" rx="3" fill="#222" stroke="#ff9f43" stroke-width="3"/><text x="230" y="154" text-anchor="middle" font-size="15" fill="#fff">0</text></g>
+  <rect x="405" y="20" width="330" height="300" rx="8" fill="#14181c"/>
+  <path d="M425 105 V40 H463 V85 H501 V40 H539 V85 H577 V40 H673 V105 M631 40 V105" fill="none" stroke="#c9a54a" stroke-width="10"/>
+  <path d="M405 215 H565 V262 H735 V312 a8 8 0 0 1 -8 8 H413 a8 8 0 0 1 -8 -8 Z" fill="#9aa0a6"/>
+  <text x="485" y="275" text-anchor="middle" font-size="17" fill="#14181c">metal shield</text>
+  <path d="M631 105 V127 M631 205 H655" stroke="#c9a54a" stroke-width="5" fill="none"/>
+  <rect x="580" y="156" width="20" height="20" fill="#d9d9d9" transform="rotate(45 590 166)"/><rect x="621" y="116" width="20" height="20" fill="#d9d9d9" transform="rotate(45 631 126)"/><rect x="621" y="195" width="20" height="20" fill="#d9d9d9" transform="rotate(45 631 205)"/>
+  <rect x="653" y="160" width="66" height="66" rx="5" fill="#f2f2f2"/><circle cx="686" cy="193" r="23" fill="none" stroke="#c9a54a" stroke-width="6"/><circle cx="686" cy="193" r="5" fill="#c9a54a"/>
+  <g transform="rotate(45 610 184)"><rect x="581" y="172" width="58" height="24" rx="3" fill="#222" stroke="#ff9f43" stroke-width="3"/><text x="610" y="190" text-anchor="middle" font-size="15" fill="#fff">0</text></g>
+  <text x="190" y="352" text-anchor="middle" font-size="19" font-weight="bold" fill="#14181c">Usual default: onboard antenna</text>
+  <text x="190" y="378" text-anchor="middle" font-size="15" fill="#444">resistor: common pad to upper pad ( / )</text>
+  <text x="570" y="352" text-anchor="middle" font-size="19" font-weight="bold" fill="#14181c">What you need: antenna socket</text>
+  <text x="570" y="378" text-anchor="middle" font-size="15" fill="#444">resistor or solder bridge: common pad to lower pad ( \ )</text>
+  <text x="380" y="406" text-anchor="middle" font-size="13" fill="#666">Simplified, not to scale. Component side, gold antenna track at the top.</text>
+</svg>
